@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, ArrowRight, Bell, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Clock3, FileText, Flame, ListChecks, Loader2, LogOut, Mail, Moon, Pencil, Sparkles, Sun, TrendingUp, Trash2, X } from 'lucide-react';
+import { AlertTriangle, ArrowRight, Bell, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Clock3, FileText, Flame, ListChecks, Loader2, LogOut, Mail, Moon, Pencil, ShieldCheck, Sparkles, Sun, TrendingUp, Trash2, X } from 'lucide-react';
 import { HabitCard } from '@/components/HabitCard';
 import { EmptyState } from '@/components/EmptyState';
 import { completedHabitsOn, currentWeekDays, dateKey, daysInMonth, formatReminderTime, isWeeklyHabit, localDateKey, mondayOffset, shiftMonth, todayKey } from '@/lib/activity';
@@ -13,6 +13,7 @@ import { GoalCard } from '@/components/GoalCard';
 import { StatsCard } from '@/components/StatsCard';
 import { PrivacyPolicy } from '@/components/PrivacyPolicy';
 import { BannerAd } from '@/components/BannerAd';
+import { isAdPrivacyOptionsRequired, showAdPrivacyOptions, subscribeAdPrivacyOptionsRequired } from '@/lib/adMob';
 import type { PermissionState } from '@capacitor/core';
 import type { Goal, Habit, ProfileSettings, Screen, Task } from '@/types';
 
@@ -477,6 +478,24 @@ export function ProfilePage({ profile, authEmail, nativeReminderPermission, nati
   const [savingKey, setSavingKey] = useState<string | null>(null);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [privacyOpen, setPrivacyOpen] = useState(false);
+  const [adPrivacyRequired, setAdPrivacyRequired] = useState(() => isNative() && isAdPrivacyOptionsRequired());
+  const [adPrivacyOpening, setAdPrivacyOpening] = useState(false);
+
+  useEffect(() => {
+    if (!isNative()) return;
+    return subscribeAdPrivacyOptionsRequired(setAdPrivacyRequired);
+  }, []);
+
+  const openAdPrivacyOptions = async () => {
+    setAdPrivacyOpening(true);
+    try {
+      await showAdPrivacyOptions();
+    } catch (error) {
+      console.error('Could not open ad privacy choices.', error);
+    } finally {
+      setAdPrivacyOpening(false);
+    }
+  };
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState('');
   const [deleting, setDeleting] = useState(false);
@@ -647,6 +666,13 @@ export function ProfilePage({ profile, authEmail, nativeReminderPermission, nati
         <span className="setting-title">Privacy policy</span>
         <ChevronRight size={16} className="setting-arrow" />
       </button>
+      {adPrivacyRequired && (
+        <button type="button" className="setting-row" disabled={adPrivacyOpening} onClick={() => void openAdPrivacyOptions()}>
+          <span className="setting-icon"><ShieldCheck size={18} /></span>
+          <span className="setting-title">Ad privacy choices</span>
+          <ChevronRight size={16} className="setting-arrow" />
+        </button>
+      )}
     </div></section>
 
     <section className="settings-section"><p className="eyebrow danger-eyebrow">ACCOUNT</p>

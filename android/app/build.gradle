@@ -14,7 +14,7 @@ android {
         applicationId "com.todayshabit.daymark"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 16
+        versionCode 17
         versionName "1.9"
         manifestPlaceholders = [ADMOB_APP_ID: testAdMobAppId]
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"

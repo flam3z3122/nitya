@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import type { PluginListenerHandle } from '@capacitor/core';
 import { AdMob, BannerAdPluginEvents } from '@capacitor-community/admob';
 import { isAndroid } from '@/lib/capacitor';
-import { initializeAdMob, removeBanner, showBanner } from '@/lib/adMob';
+import { AdConsentNotGrantedError, initializeAdMob, removeBanner, showBanner } from '@/lib/adMob';
 
 export function BannerAd() {
   const [reserveSpace, setReserveSpace] = useState(false);
@@ -71,7 +71,9 @@ export function BannerAd() {
           });
         }
         if (!cancelled) {
-          console.error('Could not initialize or show the AdMob banner.', error);
+          if (!(error instanceof AdConsentNotGrantedError)) {
+            console.error('Could not initialize or show the AdMob banner.', error);
+          }
           setReserveSpace(false);
         }
       }
