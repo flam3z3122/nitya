@@ -62,7 +62,7 @@ export const privacySections: { title: string; body: string[] }[] = [
   {
     title: 'Contact',
     body: [
-      'If you have a privacy question, use the email address on your Nitya account or contact the developer who published this app listing.',
+      'If you have a privacy question or want to exercise your privacy rights, email us at getitbuild01@gmail.com.',
     ],
   },
 ];
